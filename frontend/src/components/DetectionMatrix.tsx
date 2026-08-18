@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2, AlertTriangle, XCircle, Info } from 'lucide-react';
+import { CheckCircle2, AlertTriangle, XCircle, Info, ShieldCheck } from 'lucide-react';
 import { Finding } from '../types';
 
 interface DetectionMatrixProps {
@@ -12,67 +12,92 @@ export const DetectionMatrix: React.FC<DetectionMatrixProps> = ({ findings }) =>
       case 'passed':
         return {
           icon: CheckCircle2,
-          color: 'text-emerald-400 bg-emerald-950/60 border-emerald-500/30',
-          label: 'Passed'
+          color: 'text-emerald-400 bg-emerald-950/70 border-emerald-500/40',
+          label: 'PASSED (SAFE)'
         };
       case 'warning':
         return {
           icon: AlertTriangle,
-          color: 'text-amber-400 bg-amber-950/60 border-amber-500/30',
-          label: 'Warning'
+          color: 'text-amber-400 bg-amber-950/70 border-amber-500/40',
+          label: 'WARNING (CHECK)'
         };
       case 'failed':
         return {
           icon: XCircle,
-          color: 'text-rose-400 bg-rose-950/60 border-rose-500/30',
-          label: 'Failed'
+          color: 'text-rose-400 bg-rose-950/70 border-rose-500/40',
+          label: 'DANGER (BAD)'
         };
       default:
         return {
           icon: Info,
-          color: 'text-cyan-400 bg-cyan-950/60 border-cyan-500/30',
-          label: 'Info'
+          color: 'text-cyan-400 bg-cyan-950/70 border-cyan-500/40',
+          label: 'INFO'
         };
     }
   };
 
-  return (
-    <div className="glass-panel rounded-2xl p-6 border border-slate-800 bg-[#111827]/80">
-      <h3 className="text-lg font-bold text-white tracking-wide mb-4 flex items-center justify-between">
-        <span>Technical Detection Checks Matrix</span>
-        <span className="text-xs font-mono font-normal text-slate-400">{findings.length} Automated Checks Completed</span>
-      </h3>
+  // Translate categories to plain English
+  const getPlainCategory = (cat: string) => {
+    if (cat === 'URL Structure') return 'Web Address Check';
+    if (cat === 'IP Classification') return 'Network Address Check';
+    if (cat === 'Content Analysis') return 'Scam Keyword Check';
+    if (cat === 'DNS Infrastructure') return 'Website Registration Check';
+    if (cat === 'TLS Certificate') return 'Security Lock Certificate';
+    if (cat === 'Network Anomaly') return 'Connection Safety Check';
+    if (cat === 'Hash Signature') return 'File Virus Check';
+    return cat;
+  };
 
-      <div className="overflow-x-auto">
+  return (
+    <div className="glass-panel rounded-3xl p-6 sm:p-8 border border-slate-800 bg-[#111827]/80 shadow-xl">
+      <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center space-x-2">
+          <ShieldCheck className="w-5 h-5 text-cyan-400" />
+          <h3 className="text-lg font-bold text-white tracking-wide font-mono">Detailed Security Checks Summary</h3>
+        </div>
+        <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-slate-900 text-slate-400 border border-slate-800">
+          {findings.length} Automated Checks Completed
+        </span>
+      </div>
+
+      <div className="overflow-x-auto rounded-2xl border border-slate-800">
         <table className="w-full text-left text-xs font-mono">
           <thead className="bg-slate-900/90 text-slate-400 border-b border-slate-800 uppercase tracking-wider">
             <tr>
-              <th className="py-3 px-4">Category</th>
-              <th className="py-3 px-4">Technical Finding Description</th>
-              <th className="py-3 px-4">Status</th>
-              <th className="py-3 px-4 text-right">Points</th>
+              <th className="py-4 px-5">Security Check</th>
+              <th className="py-4 px-5">What We Looked For</th>
+              <th className="py-4 px-5">Result</th>
+              <th className="py-4 px-5 text-right">Impact</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/60">
+          <tbody className="divide-y divide-slate-800/60 bg-slate-950/40">
             {findings && findings.length > 0 ? (
               findings.map((f, idx) => {
                 const badge = getSeverityBadge(f.severity);
                 const Icon = badge.icon;
                 return (
-                  <tr key={idx} className="hover:bg-slate-900/50 transition-colors">
-                    <td className="py-3 px-4 font-semibold text-slate-300">{f.category}</td>
-                    <td className="py-3 px-4 text-slate-200">{f.finding}</td>
-                    <td className="py-3 px-4">
-                      <div className={`inline-flex items-center space-x-1 px-2.5 py-0.5 rounded border ${badge.color}`}>
-                        <Icon className="w-3 h-3" />
+                  <tr key={idx} className="hover:bg-slate-900/70 transition-colors">
+                    <td className="py-4 px-5 font-bold text-cyan-300">
+                      {getPlainCategory(f.category)}
+                    </td>
+                    <td className="py-4 px-5 text-slate-200 leading-relaxed max-w-md">
+                      {f.finding}
+                    </td>
+                    <td className="py-4 px-5">
+                      <div className={`inline-flex items-center space-x-1.5 px-3 py-1 rounded-full border text-[10px] font-mono font-black ${badge.color}`}>
+                        <Icon className="w-3.5 h-3.5" />
                         <span>{badge.label}</span>
                       </div>
                     </td>
-                    <td className="py-3 px-4 text-right font-bold">
+                    <td className="py-4 px-5 text-right font-black">
                       {f.score_contribution > 0 ? (
-                        <span className="text-rose-400">+{f.score_contribution}</span>
+                        <span className="px-2 py-0.5 rounded bg-rose-950/80 text-rose-400 border border-rose-500/30">
+                          +{f.score_contribution} pts
+                        </span>
                       ) : f.score_contribution < 0 ? (
-                        <span className="text-emerald-400">{f.score_contribution}</span>
+                        <span className="px-2 py-0.5 rounded bg-emerald-950/80 text-emerald-400 border border-emerald-500/30">
+                          {f.score_contribution} pts
+                        </span>
                       ) : (
                         <span className="text-slate-500">0</span>
                       )}
@@ -82,8 +107,8 @@ export const DetectionMatrix: React.FC<DetectionMatrixProps> = ({ findings }) =>
               })
             ) : (
               <tr>
-                <td colSpan={4} className="py-6 text-center text-slate-500">
-                  No technical findings recorded.
+                <td colSpan={4} className="py-8 text-center text-slate-500 font-mono">
+                  No detailed check records available.
                 </td>
               </tr>
             )}

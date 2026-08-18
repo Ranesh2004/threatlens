@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { FileText, Download, ShieldCheck, ExternalLink } from 'lucide-react';
-import { getHistory } from '../services/api';
+import { getHistory, getAnalysisById } from '../services/api';
+import { exportPdfReport } from '../services/pdfExporter';
 import { AnalysisSummary } from '../types';
 
 interface ReportsPageProps {
@@ -15,6 +16,15 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onSelectResult }) => {
       .then(setReports)
       .catch(() => setReports([]));
   }, []);
+
+  const handleDownload = async (id: string) => {
+    try {
+      const fullReport = await getAnalysisById(id);
+      exportPdfReport(fullReport);
+    } catch (e) {
+      alert('Could not generate PDF report.');
+    }
+  };
 
   return (
     <div className="space-y-6 pb-12">
@@ -61,8 +71,8 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onSelectResult }) => {
 
                 <div className="flex items-center space-x-2 pt-2 border-t border-slate-800">
                   <button
-                    onClick={() => window.open(`/api/v1/reports/${r.id}/pdf`, '_blank')}
-                    className="flex-1 flex items-center justify-center space-x-1.5 py-2 bg-slate-900 hover:bg-slate-800 text-cyan-400 border border-slate-700 rounded-xl text-xs font-mono font-semibold transition-colors"
+                    onClick={() => handleDownload(r.id)}
+                    className="flex-1 flex items-center justify-center space-x-1.5 py-2 bg-slate-900 hover:bg-slate-800 text-cyan-400 border border-slate-700 rounded-xl text-xs font-mono font-semibold transition-colors cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Download PDF</span>
@@ -70,7 +80,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onSelectResult }) => {
 
                   <button
                     onClick={() => onSelectResult(r.id)}
-                    className="p-2 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-700 rounded-xl text-xs transition-colors"
+                    className="p-2 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-700 rounded-xl text-xs transition-colors cursor-pointer"
                     title="View Interactive Report"
                   >
                     <ExternalLink className="w-4 h-4" />

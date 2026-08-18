@@ -7,6 +7,8 @@ import { ThreatIntelCard } from '../components/ThreatIntelCard';
 import { DetectionMatrix } from '../components/DetectionMatrix';
 import { TechnicalDetailsAccordion } from '../components/TechnicalDetailsAccordion';
 
+import { exportPdfReport } from '../services/pdfExporter';
+
 interface ResultsPageProps {
   result: AnalysisResponse;
   onBack: () => void;
@@ -14,7 +16,7 @@ interface ResultsPageProps {
 
 export const ResultsPage: React.FC<ResultsPageProps> = ({ result, onBack }) => {
   const handleDownloadPdf = () => {
-    window.open(`/api/v1/reports/${result.id}/pdf`, '_blank');
+    exportPdfReport(result);
   };
 
   return (

@@ -8,5 +8,5 @@ if root_dir not in sys.path:
 
 from backend.app.main import app
 
-# Export FastAPI app for Vercel serverless execution
-app = app
+# Export FastAPI app for Vercel Serverless
+handler = app

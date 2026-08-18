@@ -77,8 +77,8 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ result, onBack }) => {
         contributors={result.score_contributors}
       />
 
-      {/* 2. Why? Explanation Section */}
-      <ExplanationSection reasons={result.reasons} />
+      {/* 2. Plain English Why? Explanation Section */}
+      <ExplanationSection reasons={result.reasons} classification={result.classification} />
 
       {/* 3. Threat Intelligence Providers Matrix */}
       <ThreatIntelCard threatIntel={result.threat_intel} />
